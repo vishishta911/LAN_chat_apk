@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💬 LAN Chat</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 450px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: #075E54;
+      color: white;
+      text-align: center;
+      padding: 14px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background-color: #ECE5DD;
+    }
+
+    .msg {
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 15px;
+      max-width: 70%;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .msg.self {
+      background-color: #DCF8C6;
+      margin-left: auto;
+      border-bottom-right-radius: 0;
+    }
+
+    .msg.other {
+      background-color: white;
+      margin-right: auto;
+      border-bottom-left-radius: 0;
+    }
+
+    .username {
+      font-size: 0.8rem;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .chat-input {
+      display: flex;
+      padding: 10px;
+      background: #f0f0f0;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    button {
+      margin-left: 10px;
+      background-color: #128C7E;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #075E54;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">LAN Chat 💬</div>
+    <div id="messages" class="chat-box"></div>
+
+    <div class="chat-input">
+      <input id="message" type="text" placeholder="Type a message..." autocomplete="off">
+      <button id="sendBtn">➤</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const socket = io();
+    const messages = document.getElementById('messages');
+    const input = document.getElementById('message');
+    const btn = document.getElementById('sendBtn');
+
+    let username = prompt("Enter your name:");
+    if (!username) username = "Anonymous";
+
+    socket.on('message', data => {
+      const div = document.createElement('div');
+      div.classList.add('msg');
+      div.classList.add(data.user === username ? 'self' : 'other');
+
+      const nameTag = document.createElement('div');
+      nameTag.classList.add('username');
+      nameTag.innerText = data.user;
+
+      div.appendChild(nameTag);
+      div.appendChild(document.createTextNode(data.msg));
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    });
+
+    btn.onclick = () => {
+      const msg = input.value.trim();
+      if (msg) {
+        socket.emit('message', { user: username, msg: msg });
+        input.value = '';
+      }
+    };
+
+    input.addEventListener('keypress', e => {
+      if (e.key === 'Enter') btn.click();
+    });
+  </script>
+</body>
+</html>
